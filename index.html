@@ -241,7 +241,7 @@ function render() {
       <div class="pessoa">
         <div><b>${esc(p.nome)}</b>${p.d.getTime() > ultimaVisitaAnterior ? '<span class="novo">NOVO</span>' : ''}
           <div class="det">${esc(p.pg)} · 1ª presença em ${fmtDataHora(p.d)} · ${fmtWhats(p.whatsapp)}</div></div>
-        <a class="wa" target="_blank" rel="noopener" href="${linkWa(p.whatsapp, `Olá, ${p.nome.split(' ')[0]}! Que alegria ter você no ${p.pg}. Seja muito bem-vindo(a)! 🙏`)}">Dar boas-vindas</a>
+        <a class="wa" target="_blank" rel="noopener" href="${linkWa(p.whatsapp, `Olá, ${p.nome.split(' ')[0]}! Que alegria ter você no PG ${p.pg}. Seja muito bem-vindo(a)! 🙏`)}">Dar boas-vindas</a>
       </div>`).join('') : '<div class="vazio">Nenhum nome novo nos últimos 30 dias.</div>');
 
   // gráfico
