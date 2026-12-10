@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle dos PGs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--azul:#1e40af;--azul2:#3b82f6;--azul3:#93c5fd;--claro:#eff6ff;--fundo:#f1f5f9;--texto:#0f172a;--cinza:#64748b;--linha:#e2e8f0;--verde:#16a34a;--vermelho:#dc2626;--amarelo:#f59e0b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Poppins',system-ui,sans-serif;background:var(--fundo);color:var(--texto);min-height:100vh}
+  button{font:inherit;cursor:pointer}
+  /* login */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(160deg,#1e3a8a,#1e40af 45%,#3b82f6)}
+  .login-card{background:#fff;border-radius:24px;padding:34px 28px;width:100%;max-width:380px;text-align:center;box-shadow:0 20px 50px rgba(15,23,42,.35)}
+  .login-card h1{color:var(--azul);font-size:1.4rem}
+  .login-card p{color:var(--cinza);font-size:.9rem;margin:4px 0 22px}
+  .login-card input{width:100%;padding:13px;border:2px solid var(--linha);border-radius:12px;font:inherit;font-size:1rem;text-align:center}
+  .login-card input:focus{outline:none;border-color:var(--azul2)}
+  .btn{background:var(--azul);color:#fff;border:none;border-radius:12px;padding:13px 18px;font-weight:600}
+  .btn:hover{background:#1d4ed8}
+  .login-card .btn{width:100%;margin-top:14px;font-size:1rem}
+  .erro{color:var(--vermelho);font-size:.88rem;margin-top:12px;min-height:1.2em}
+  /* painel */
+  #painel{display:none}
+  header{background:var(--azul);color:#fff;padding:18px 22px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+  header h1{font-size:1.25rem;font-weight:600}
+  header small{display:block;opacity:.8;font-size:.78rem;font-weight:400}
+  .acoes{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .acoes select,.acoes button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:8px 12px;font:inherit;font-size:.88rem}
+  .acoes select option{color:var(--texto)}
+  main{max-width:1150px;margin:0 auto;padding:22px 18px 50px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+  .kpi{background:#fff;border-radius:16px;padding:18px;border-left:5px solid var(--azul2)}
+  .kpi .rot{color:var(--cinza);font-size:.82rem}
+  .kpi .val{font-size:2rem;font-weight:700;color:var(--azul);line-height:1.2}
+  .kpi .comp{font-size:.8rem;margin-top:2px;color:var(--cinza)}
+  .sobe{color:var(--verde)!important}.desce{color:var(--vermelho)!important}
+  .grade{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:820px){.grade{grid-template-columns:1fr}}
+  .box{background:#fff;border-radius:16px;padding:18px 18px 14px;margin-bottom:16px}
+  .grade .box{margin-bottom:0}
+  .box h2{font-size:1rem;color:var(--azul);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .tag{background:var(--claro);color:var(--azul);border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:600}
+  .tag.verm{background:#fee2e2;color:var(--vermelho)}
+  .tag.amar{background:#fef3c7;color:#b45309}
+  .vazio{color:var(--cinza);font-size:.9rem;padding:10px 0}
+  /* alertas */
+  .alerta{background:#fffbeb;border:1px solid #fde68a;border-radius:16px;padding:16px 18px;margin-bottom:16px}
+  .alerta h2{color:#b45309}
+  .pessoa{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--linha)}
+  .pessoa:last-child{border-bottom:none}
+  .pessoa b{font-weight:600}
+  .pessoa .det{color:var(--cinza);font-size:.8rem}
+  .novo{background:var(--amarelo);color:#fff;font-size:.68rem;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
+  .wa{background:#22c55e;color:#fff;border:none;border-radius:10px;padding:7px 12px;font-size:.8rem;font-weight:600;text-decoration:none;white-space:nowrap}
+  .wa:hover{background:#16a34a}
+  /* gráfico */
+  .graf{display:flex;align-items:flex-end;gap:8px;height:190px;padding-top:20px}
+  .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end}
+  .barra{width:100%;max-width:46px;border-radius:8px 8px 0 0;background:var(--azul2);position:relative;min-height:2px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+  .barra .nov{background:var(--amarelo);width:100%}
+  .col .num{font-size:.8rem;font-weight:600;color:var(--azul);margin-bottom:4px}
+  .col .sem{font-size:.68rem;color:var(--cinza);margin-top:6px;text-align:center}
+  .legenda{display:flex;gap:16px;font-size:.78rem;color:var(--cinza);margin-top:10px}
+  .legenda i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle}
+  /* tabelas */
+  .tab{width:100%;border-collapse:collapse;font-size:.88rem}
+  .tab th{text-align:left;color:var(--cinza);font-weight:500;font-size:.78rem;padding:8px 6px;border-bottom:2px solid var(--linha)}
+  .tab td{padding:9px 6px;border-bottom:1px solid var(--linha)}
+  .rolar{overflow-x:auto}
+  .busca{width:100%;padding:10px 12px;border:2px solid var(--linha);border-radius:10px;font:inherit;margin-bottom:10px}
+  .busca:focus{outline:none;border-color:var(--azul2)}
+  .st{font-size:.75rem;font-weight:600;border-radius:999px;padding:2px 9px}
+  .st.ativo{background:#dcfce7;color:var(--verde)}
+  .st.aus{background:#fee2e2;color:var(--vermelho)}
+  .st.nv{background:#fef3c7;color:#b45309}
+  #carregando{position:fixed;inset:0;background:rgba(241,245,249,.8);display:none;align-items:center;justify-content:center;font-weight:600;color:var(--azul);z-index:9}
+</style>
+</head>
+<body>
+
+<section id="login">
+  <form class="login-card" id="form-login">
+    <h1>Controle dos PGs</h1>
+    <p>Acesso da liderança</p>
+    <input type="password" id="senha" placeholder="Senha" autocomplete="current-password">
+    <button class="btn" type="submit">Entrar</button>
+    <div class="erro" id="erro-login"></div>
+  </form>
+</section>
+
+<div id="carregando">Carregando dados...</div>
+
+<section id="painel">
+  <header>
+    <div><h1>Controle dos PGs</h1><small id="atualizado"></small></div>
+    <div class="acoes">
+      <select id="filtro-pg"></select>
+      <button onclick="carregar()">↻ Atualizar</button>
+      <button onclick="sair()">Sair</button>
+    </div>
+  </header>
+  <main>
+    <div class="kpis" id="kpis"></div>
+    <div class="alerta" id="box-novos"></div>
+    <div class="grade">
+      <div class="box"><h2>Presenças por semana</h2><div id="grafico"></div></div>
+      <div class="box" id="box-ausentes"></div>
+    </div>
+    <div class="box"><h2>Balanço por PG</h2><div class="rolar" id="balanco"></div></div>
+    <div class="box">
+      <h2>Membros <span class="tag" id="qtd-membros"></span></h2>
+      <input class="busca" id="busca" placeholder="Buscar por nome ou WhatsApp...">
+      <div class="rolar" id="membros"></div>
+    </div>
+    <div class="box"><h2>Últimas presenças</h2><div class="rolar" id="ultimas"></div></div>
+  </main>
+</section>
+
+<script>
+// >>> Cole aqui a mesma URL do App da Web do Apps Script (termina em /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbwLbu_9xJF_HpcU6pvYSdqHhxTLBV7jjjQO2Z0HSOTXWLB5Mk79nTfgPKb9F5YrJ3XJ/exec';
+const DIAS_AUSENTE = 21;   // sem vir há 3 semanas = ausente
+const SEMANAS_GRAFICO = 8;
+
+const $ = id => document.getElementById(id);
+const DIA = 86400000;
+let DADOS = null, ultimaVisitaAnterior = 0;
+
+const ss = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+             set: (k, v) => { try { sessionStorage.setItem(k, v); } catch (e) {} },
+             del: k => { try { sessionStorage.removeItem(k); } catch (e) {} } };
+const ls = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+             set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmtWhats = w => w.length === 11 ? `(${w.slice(0,2)}) ${w.slice(2,7)}-${w.slice(7)}` : w.length === 10 ? `(${w.slice(0,2)}) ${w.slice(2,6)}-${w.slice(6)}` : w;
+const fmtData = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+const fmtDataHora = d => d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) + ' ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+const inicioSemana = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const linkWa = (w, txt) => `https://wa.me/55${w}?text=${encodeURIComponent(txt)}`;
+const variacao = (a, b) => { if (!b) return a ? '<span class="sobe">novo</span>' : '–'; const p = Math.round((a - b) / b * 100); return p > 0 ? `<span class="sobe">▲ ${p}%</span>` : p < 0 ? `<span class="desce">▼ ${Math.abs(p)}%</span>` : '= 0%'; };
+
+/* ---------- login ---------- */
+$('form-login').addEventListener('submit', e => { e.preventDefault(); entrar($('senha').value); });
+async function entrar(senha) {
+  $('erro-login').textContent = '';
+  if (!senha) return;
+  try {
+    const d = await buscar(senha);
+    ss.set('pg_senha', senha);
+    ultimaVisitaAnterior = Number(ls.get('pg_ultima_visita') || 0);
+    ls.set('pg_ultima_visita', Date.now());
+    $('login').style.display = 'none';
+    $('painel').style.display = 'block';
+    usar(d);
+  } catch (err) {
+    $('erro-login').textContent = err.message;
+  }
+}
+function sair() { ss.del('pg_senha'); location.reload(); }
+
+async function buscar(senha) {
+  $('carregando').style.display = 'flex';
+  try {
+    const r = await fetch(`${API_URL}?acao=dados&senha=${encodeURIComponent(senha)}`);
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.erro || 'Erro ao carregar');
+    return d;
+  } catch (err) {
+    throw new Error(err.message === 'Failed to fetch' ? 'Sem conexão com a planilha.' : err.message);
+  } finally {
+    $('carregando').style.display = 'none';
+  }
+}
+async function carregar() {
+  try { usar(await buscar(ss.get('pg_senha'))); } catch (err) { alert(err.message); }
+}
+
+function usar(d) {
+  DADOS = d;
+  DADOS.presencas.forEach(p => p.d = new Date(p.data));
+  DADOS.presencas.sort((a, b) => a.d - b.d);
+  const sel = $('filtro-pg'), atual = sel.value;
+  const pgs = [...new Set([...d.pgs, ...d.presencas.map(p => p.pg)])];
+  sel.innerHTML = '<option value="">Todos os PGs</option>' + pgs.map(p => `<option>${esc(p)}</option>`).join('');
+  if (pgs.includes(atual)) sel.value = atual;
+  if (pgs.length === 1) sel.value = '';
+  $('atualizado').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  render();
+}
+$('filtro-pg').addEventListener('change', render);
+$('busca').addEventListener('input', renderMembros);
+
+/* ---------- cálculo ---------- */
+function filtradas() { const pg = $('filtro-pg').value; return DADOS.presencas.filter(p => !pg || p.pg === pg); }
+
+function pessoas(lista) {
+  const m = new Map();
+  lista.forEach(p => {
+    let x = m.get(p.whatsapp);
+    if (!x) { x = { nome: p.nome, whatsapp: p.whatsapp, pgs: new Set(), primeira: p.d, ultima: p.d, total: 0 }; m.set(p.whatsapp, x); }
+    x.nome = p.nome; x.pgs.add(p.pg); x.total++;
+    if (p.d < x.primeira) x.primeira = p.d;
+    if (p.d > x.ultima) x.ultima = p.d;
+  });
+  const agora = Date.now();
+  return [...m.values()].map(x => {
+    x.dias = Math.floor((agora - x.ultima) / DIA);
+    x.status = x.total === 1 && x.dias < DIAS_AUSENTE ? 'nv' : x.dias >= DIAS_AUSENTE ? 'aus' : 'ativo';
+    return x;
+  });
+}
+
+function render() {
+  const lista = filtradas();
+  const hojeSem = inicioSemana(new Date());
+  const semPass = new Date(hojeSem - 7 * DIA);
+  const estaSem = lista.filter(p => p.d >= hojeSem);
+  const passada = lista.filter(p => p.d >= semPass && p.d < hojeSem);
+  const pess = pessoas(lista);
+  const novosSem = estaSem.filter(p => p.primeira).length;
+  const novosPass = passada.filter(p => p.primeira).length;
+  const ativos = pess.filter(p => p.status !== 'aus').length;
+  const ausentes = pess.filter(p => p.status === 'aus');
+
+  $('kpis').innerHTML = `
+    <div class="kpi"><div class="rot">Presenças nesta semana</div><div class="val">${estaSem.length}</div><div class="comp">semana passada: ${passada.length} · ${variacao(estaSem.length, passada.length)}</div></div>
+    <div class="kpi" style="border-color:var(--amarelo)"><div class="rot">Pessoas novas nesta semana</div><div class="val">${novosSem}</div><div class="comp">semana passada: ${novosPass}</div></div>
+    <div class="kpi" style="border-color:var(--verde)"><div class="rot">Membros ativos</div><div class="val">${ativos}</div><div class="comp">vieram nas últimas 3 semanas</div></div>
+    <div class="kpi" style="border-color:var(--vermelho)"><div class="rot">Ausentes</div><div class="val">${ausentes.length}</div><div class="comp">sem vir há 3 semanas ou mais</div></div>`;
+
+  // novos nomes (primeira vez nos últimos 30 dias)
+  const limite = Date.now() - 30 * DIA;
+  const novos = lista.filter(p => p.primeira && p.d >= limite).sort((a, b) => b.d - a.d);
+  const qtdNaoVistos = novos.filter(p => p.d.getTime() > ultimaVisitaAnterior).length;
+  $('box-novos').innerHTML = `<h2>🔔 Nomes novos <span class="tag amar">${novos.length} nos últimos 30 dias</span>${qtdNaoVistos && ultimaVisitaAnterior ? `<span class="tag verm">${qtdNaoVistos} desde sua última visita</span>` : ''}</h2>` +
+    (novos.length ? novos.map(p => `
+      <div class="pessoa">
+        <div><b>${esc(p.nome)}</b>${p.d.getTime() > ultimaVisitaAnterior ? '<span class="novo">NOVO</span>' : ''}
+          <div class="det">${esc(p.pg)} · 1ª presença em ${fmtDataHora(p.d)} · ${fmtWhats(p.whatsapp)}</div></div>
+        <a class="wa" target="_blank" rel="noopener" href="${linkWa(p.whatsapp, `Olá, ${p.nome.split(' ')[0]}! Que alegria ter você no ${p.pg}. Seja muito bem-vindo(a)! 🙏`)}">Dar boas-vindas</a>
+      </div>`).join('') : '<div class="vazio">Nenhum nome novo nos últimos 30 dias.</div>');
+
+  // gráfico
+  const semanas = [];
+  for (let i = SEMANAS_GRAFICO - 1; i >= 0; i--) {
+    const ini = new Date(hojeSem - i * 7 * DIA), fim = new Date(ini.getTime() + 7 * DIA);
+    const doPeriodo = lista.filter(p => p.d >= ini && p.d < fim);
+    semanas.push({ ini, total: doPeriodo.length, novos: doPeriodo.filter(p => p.primeira).length });
+  }
+  const max = Math.max(1, ...semanas.map(s => s.total));
+  $('grafico').innerHTML = `<div class="graf">${semanas.map(s => `
+      <div class="col" title="${s.total} presenças, ${s.novos} novos">
+        <div class="num">${s.total || ''}</div>
+        <div class="barra" style="height:${s.total / max * 100}%"><div class="nov" style="height:${s.total ? s.novos / s.total * 100 : 0}%"></div></div>
+        <div class="sem">${fmtData(s.ini)}</div>
+      </div>`).join('')}</div>
+    <div class="legenda"><span><i style="background:var(--azul2)"></i>Presenças</span><span><i style="background:var(--amarelo)"></i>Primeira vez</span></div>`;
+
+  // ausentes
+  ausentes.sort((a, b) => a.dias - b.dias);
+  $('box-ausentes').innerHTML = `<h2>Sentimos falta <span class="tag verm">${ausentes.length}</span></h2>` +
+    (ausentes.length ? ausentes.slice(0, 12).map(p => `
+      <div class="pessoa">
+        <div><b>${esc(p.nome)}</b><div class="det">${esc([...p.pgs].join(', '))} · última vez há ${p.dias} dias</div></div>
+        <a class="wa" target="_blank" rel="noopener" href="${linkWa(p.whatsapp, `Olá, ${p.nome.split(' ')[0]}! Sentimos sua falta no PG. Está tudo bem com você? 💙`)}">Chamar</a>
+      </div>`).join('') + (ausentes.length > 12 ? `<div class="vazio">+ ${ausentes.length - 12} na lista de membros abaixo</div>` : '')
+    : '<div class="vazio">Ninguém ausente há 3 semanas ou mais. 🙌</div>');
+
+  // balanço por PG
+  const nomesPG = [...new Set(DADOS.presencas.map(p => p.pg).concat(DADOS.pgs))].filter(n => !$('filtro-pg').value || n === $('filtro-pg').value);
+  $('balanco').innerHTML = `<table class="tab"><thead><tr><th>PG</th><th>Esta semana</th><th>Semana passada</th><th>Variação</th><th>Novos (30 dias)</th><th>Membros ativos</th><th>Ausentes</th><th>Média/semana (8 sem.)</th><th>Último registro</th></tr></thead><tbody>` +
+    nomesPG.map(n => {
+      const l = DADOS.presencas.filter(p => p.pg === n);
+      const a = l.filter(p => p.d >= hojeSem).length, b = l.filter(p => p.d >= semPass && p.d < hojeSem).length;
+      const ps = pessoas(l);
+      const oito = l.filter(p => p.d >= new Date(hojeSem - (SEMANAS_GRAFICO - 1) * 7 * DIA)).length;
+      const ult = l.length ? l[l.length - 1].d : null;
+      return `<tr><td><b>${esc(n)}</b></td><td>${a}</td><td>${b}</td><td>${variacao(a, b)}</td><td>${l.filter(p => p.primeira && p.d >= limite).length}</td><td>${ps.filter(p => p.status !== 'aus').length}</td><td>${ps.filter(p => p.status === 'aus').length}</td><td>${(oito / SEMANAS_GRAFICO).toFixed(1)}</td><td>${ult ? fmtData(ult) : '–'}${ult && Date.now() - ult > 8 * DIA ? ' <span class="tag verm">sem registro</span>' : ''}</td></tr>`;
+    }).join('') + '</tbody></table>';
+
+  renderMembros();
+
+  // últimas presenças
+  const ult = lista.slice(-20).reverse();
+  $('ultimas').innerHTML = ult.length ? `<table class="tab"><thead><tr><th>Quando</th><th>Nome</th><th>PG</th><th>WhatsApp</th></tr></thead><tbody>` +
+    ult.map(p => `<tr><td>${fmtDataHora(p.d)}</td><td>${esc(p.nome)}${p.primeira ? ' <span class="st nv">1ª vez</span>' : ''}</td><td>${esc(p.pg)}</td><td>${fmtWhats(p.whatsapp)}</td></tr>`).join('') + '</tbody></table>'
+    : '<div class="vazio">Nenhuma presença registrada ainda.</div>';
+}
+
+function renderMembros() {
+  if (!DADOS) return;
+  const q = $('busca').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const rot = { ativo: 'Ativo', aus: 'Ausente', nv: 'Novo' };
+  let ps = pessoas(filtradas()).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  $('qtd-membros').textContent = ps.length;
+  if (q) ps = ps.filter(p => p.nome.toLowerCase().includes(q) || (qd && p.whatsapp.includes(qd)));
+  $('membros').innerHTML = ps.length ? `<table class="tab"><thead><tr><th>Nome</th><th>WhatsApp</th><th>PG</th><th>Presenças</th><th>1ª vez</th><th>Última</th><th>Situação</th><th></th></tr></thead><tbody>` +
+    ps.map(p => `<tr><td><b>${esc(p.nome)}</b></td><td>${fmtWhats(p.whatsapp)}</td><td>${esc([...p.pgs].join(', '))}</td><td>${p.total}</td><td>${fmtData(p.primeira)}</td><td>${fmtData(p.ultima)}</td><td><span class="st ${p.status}">${rot[p.status]}</span></td><td><a class="wa" target="_blank" rel="noopener" href="https://wa.me/55${p.whatsapp}">WhatsApp</a></td></tr>`).join('') + '</tbody></table>'
+    : '<div class="vazio">Nenhum membro encontrado.</div>';
+}
+
+// já logado nesta aba?
+if (ss.get('pg_senha')) entrar(ss.get('pg_senha'));
+</script>
+</body>
+</html>
